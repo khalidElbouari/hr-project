@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema 
+    xmlns:xs="http://www.w3.org/2001/XMLSchema"
+    targetNamespace="http://example.com/hr"
+    xmlns="http://example.com/hr"
+    elementFormDefault="qualified">
+
+    <xs:element name="projects">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="project" maxOccurs="unbounded">
+                    <xs:complexType>
+                        <xs:sequence>
+                            <xs:element name="n" type="xs:string"/>
+                            <xs:element name="description" type="xs:string"/>
+                            <xs:element name="start_date" type="xs:date"/>
+                            <xs:element name="end_date" type="xs:date"/>
+                            <xs:element name="budget" type="xs:decimal"/>
+                            <xs:element name="department_id" type="xs:string"/>
+                            <xs:element name="team">
+                                <xs:complexType>
+                                    <xs:sequence>
+                                        <xs:element name="member" maxOccurs="unbounded">
+                                            <xs:complexType>
+                                                <xs:attribute name="employee_id" type="xs:string" use="required"/>
+                                                <xs:attribute name="role" type="xs:string" use="required"/>
+                                            </xs:complexType>
+                                        </xs:element>
+                                    </xs:sequence>
+                                </xs:complexType>
+                            </xs:element>
+                        </xs:sequence>
+                        <xs:attribute name="id" type="xs:string" use="required"/>
+                    </xs:complexType>
+                </xs:element>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+</xs:schema>
