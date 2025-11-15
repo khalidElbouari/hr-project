@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<projects xmlns="http://example.com/hr">
+    <project id="P001">
+        <n>Application Mobile Banking</n>
+        <description>Développement d'une application mobile pour services bancaires</description>
+        <start_date>2024-01-15</start_date>
+        <end_date>2024-12-31</end_date>
+        <budget>500000</budget>
+        <department_id>D001</department_id>
+        <team>
+            <member employee_id="E001" role="Lead Developer"/>
+            <member employee_id="E004" role="Backend Developer"/>
+            <member employee_id="E003" role="UI/UX Designer"/>
+        </team>
+    </project>
+    <project id="P002">
+        <n>Système de Gestion RH</n>
+        <description>Développement d'un système interne de gestion des employés</description>
+        <start_date>2024-03-01</start_date>
+        <end_date>2024-09-30</end_date>
+        <budget>300000</budget>
+        <department_id>D002</department_id>
+        <team>
+            <member employee_id="E002" role="Project Manager"/>
+            <member employee_id="E001" role="Developer"/>
+        </team>
+    </project>
+    <project id="P003">
+        <n>Refonte Site Web Corporate</n>
+        <description>Redesign complet du site web de l'entreprise</description>
+        <start_date>2024-02-10</start_date>
+        <end_date>2024-06-30</end_date>
+        <budget>200000</budget>
+        <department_id>D003</department_id>
+        <team>
+            <member employee_id="E003" role="Lead Designer"/>
+            <member employee_id="E001" role="Frontend Developer"/>
+        </team>
+    </project>
+</projects>
