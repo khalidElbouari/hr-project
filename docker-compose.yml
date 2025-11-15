@@ -1,0 +1,33 @@
+services:
+
+  hr-server:
+    build: ./hr-server
+    container_name: hr-server
+    ports:
+      - "5000:5000"
+    depends_on:
+      - mongo
+    env_file:
+      - ./hr-server/.env
+    restart: always
+
+  hr-client:
+    build: ./hr-client
+    container_name: hr-client
+    ports:
+      - "5173:5173"
+    depends_on:
+      - hr-server
+    restart: always
+
+  mongo:
+    image: mongo:6
+    container_name: hr-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb:/data/db
+    restart: always
+
+volumes:
+  mongodb:
