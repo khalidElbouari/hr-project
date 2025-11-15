@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<employees xmlns="http://example.com/hr">
+    <employee id="E001">
+        <n>Ali Ben</n>
+        <email>ali.ben@techzone.com</email>
+        <position>Développeur Web</position>
+        <salary>8000</salary>
+        <phone>0612345678</phone>
+        <hire_date>2022-03-15</hire_date>
+        <department_id>D001</department_id>
+    </employee>
+    <employee id="E002">
+        <n>Sara Lahlou</n>
+        <email>sara.lahlou@techzone.com</email>
+        <position>Responsable RH</position>
+        <salary>12000</salary>
+        <phone>0699887766</phone>
+        <hire_date>2020-11-02</hire_date>
+        <department_id>D002</department_id>
+        <manager_id>E001</manager_id>
+    </employee>
+    <employee id="E003">
+        <n>Omar Idrissi</n>
+        <email>omar.idrissi@techzone.com</email>
+        <position>Designer UI/UX</position>
+        <salary>9000</salary>
+        <phone>0656789012</phone>
+        <hire_date>2021-06-10</hire_date>
+        <department_id>D003</department_id>
+        <manager_id>E001</manager_id>
+    </employee>
+    <employee id="E004">
+        <n>Fatima Bennani</n>
+        <email>fatima.bennani@techzone.com</email>
+        <position>Développeur Backend</position>
+        <salary>9500</salary>
+        <phone>0678901234</phone>
+        <hire_date>2021-09-20</hire_date>
+        <department_id>D001</department_id>
+        <manager_id>E001</manager_id>
+    </employee>
+</employees>
