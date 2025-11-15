@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<departments xmlns="http://example.com/hr">
+    <department id="D001">
+        <n>Développement</n>
+        <manager_id>E001</manager_id>
+        <location>Casablanca</location>
+        <budget>250000</budget>
+    </department>
+    <department id="D002">
+        <n>Ressources Humaines</n>
+        <manager_id>E002</manager_id>
+        <location>Rabat</location>
+        <budget>150000</budget>
+    </department>
+    <department id="D003">
+        <n>Design</n>
+        <manager_id>E003</manager_id>
+        <location>Casablanca</location>
+        <budget>180000</budget>
+    </department>
+</departments>
