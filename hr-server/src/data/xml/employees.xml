@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<employees xmlns="http://example.com/hr">
+<employees xmlns="http://cloud.mql/hr">
     <employee id="E001">
         <n>Ali Ben</n>
         <email>ali.ben@techzone.com</email>

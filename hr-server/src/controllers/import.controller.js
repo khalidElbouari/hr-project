@@ -1,119 +1,107 @@
 // controllers/import.controller.js
 import { XMLParser } from "fast-xml-parser";
 import multer from "multer";
+import path from "path";
+
 import Employee from "../models/Employee.js";
 import Department from "../models/Department.js";
 import Project from "../models/Project.js";
 
-// Configure multer for file upload
+import { validateXMLWithXSD } from "../utils/xmlValidator.js";
+
+// Multer
 const storage = multer.memoryStorage();
-export const upload = multer({ storage: storage });
+export const upload = multer({ storage });
+
+// XML Parser
+const parser = new XMLParser({
+  ignoreAttributes: false,
+  attributeNamePrefix: "",
+  removeNSPrefix: true,
+  parseAttributeValue: true,
+});
 
 // ==================== Import Employees ====================
 export const importEmployeesFromXML = async (req, res) => {
   try {
-    if (!req.file) {
-      return res.status(400).json({ message: "No file uploaded" });
-    }
+    if (!req.file) return res.status(400).json({ message: "No file uploaded" });
 
     const xmlData = req.file.buffer.toString("utf-8");
 
-    const parser = new XMLParser({
-      ignoreAttributes: false,
-      attributeNamePrefix: "",
-      removeNSPrefix: true, // Remove namespace prefix
-      parseAttributeValue: true,
-    });
-
-    const json = parser.parse(xmlData);
-
-    // Access the root element (employees)
-    const root = json.employees;
-
-    if (!root || !root.employee) {
+    // 🔹 VALIDATION XSD
+    try {
+      await validateXMLWithXSD(xmlData, "employees.xsd");
+    } catch (err) {
       return res.status(400).json({
-        message: "Invalid XML: No employees found."
+        message: "XML does not respect employees.xsd",
+        details: err.message,
       });
     }
 
-    let employees = root.employee;
-    if (!Array.isArray(employees)) employees = [employees];
+    const json = parser.parse(xmlData);
+    const root = json.employees;
 
-    const formatted = employees.map(e => {
-      const managerId =
-        typeof e.manager_id === "string" && e.manager_id.trim() !== ""
-          ? e.manager_id.trim()
-          : null;
+    if (!root || !root.employee)
+      return res.status(400).json({ message: "Invalid XML: No employees found" });
 
-      return {
-        employeeId: e.id,
-        name: e.n,
-        email: e.email,
-        position: e.position,
-        salary: Number(e.salary),
-        phone: e.phone,
-        hire_date: new Date(e.hire_date),
-        department_id: e.department_id,
-        manager_id: managerId
-      };
-    });
+    let employees = Array.isArray(root.employee) ? root.employee : [root.employee];
 
-    // Clear existing employees (optional - comment out if you want to keep existing)
-    // await Employee.deleteMany({});
+    const formatted = employees.map(e => ({
+      employeeId: e.id,
+      name: e.n,
+      email: e.email,
+      position: e.position,
+      salary: Number(e.salary),
+      phone: e.phone,
+      hire_date: new Date(e.hire_date),
+      department_id: e.department_id,
+      manager_id: e.manager_id || null
+    }));
 
-    // Insert with error handling for duplicates
-    const results = await Employee.insertMany(formatted, { 
+    const results = await Employee.insertMany(formatted, {
       ordered: false,
-      lean: true 
+      lean: true
     }).catch(err => {
-      if (err.code === 11000) {
-        // Handle duplicate key errors
-        return { acknowledged: true, insertedCount: 0 };
-      }
+      if (err.code === 11000) return { acknowledged: true, insertedCount: 0 };
       throw err;
     });
 
     res.status(201).json({
       message: "Employees imported successfully.",
       count: formatted.length,
-      inserted: results.insertedCount || formatted.length
+      inserted: results.insertedCount ?? formatted.length
     });
+
   } catch (error) {
     console.error("Import error:", error);
-    return res.status(500).json({ 
-      message: "Import failed",
-      error: error.message 
-    });
+    res.status(500).json({ message: "Import failed", error: error.message });
   }
 };
 
 // ==================== Import Departments ====================
 export const importDepartmentsFromXML = async (req, res) => {
   try {
-    if (!req.file) {
-      return res.status(400).json({ message: "No file uploaded" });
-    }
+    if (!req.file) return res.status(400).json({ message: "No file uploaded" });
 
     const xmlData = req.file.buffer.toString("utf-8");
 
-    const parser = new XMLParser({
-      ignoreAttributes: false,
-      attributeNamePrefix: "",
-      removeNSPrefix: true,
-      parseAttributeValue: true,
-    });
+    // 🔹 VALIDATION XSD
+    try {
+      await validateXMLWithXSD(xmlData, "departments.xsd");
+    } catch (err) {
+      return res.status(400).json({
+        message: "XML does not respect departments.xsd",
+        details: err.message,
+      });
+    }
 
     const json = parser.parse(xmlData);
     const root = json.departments;
 
-    if (!root || !root.department) {
-      return res.status(400).json({
-        message: "Invalid XML: No departments found."
-      });
-    }
+    if (!root || !root.department)
+      return res.status(400).json({ message: "Invalid XML: No departments found" });
 
-    let departments = root.department;
-    if (!Array.isArray(departments)) departments = [departments];
+    let departments = Array.isArray(root.department) ? root.department : [root.department];
 
     const formatted = departments.map(d => ({
       departmentId: d.id,
@@ -123,63 +111,53 @@ export const importDepartmentsFromXML = async (req, res) => {
       budget: Number(d.budget)
     }));
 
-    // Clear existing departments (optional)
-    // await Department.deleteMany({});
-
-    const results = await Department.insertMany(formatted, { 
+    const results = await Department.insertMany(formatted, {
       ordered: false,
-      lean: true 
+      lean: true
     }).catch(err => {
-      if (err.code === 11000) {
-        return { acknowledged: true, insertedCount: 0 };
-      }
+      if (err.code === 11000) return { acknowledged: true, insertedCount: 0 };
       throw err;
     });
 
     res.status(201).json({
       message: "Departments imported successfully.",
       count: formatted.length,
-      inserted: results.insertedCount || formatted.length
+      inserted: results.insertedCount ?? formatted.length
     });
+
   } catch (error) {
     console.error("Import error:", error);
-    return res.status(500).json({ 
-      message: "Import failed",
-      error: error.message 
-    });
+    res.status(500).json({ message: "Import failed", error: error.message });
   }
 };
 
 // ==================== Import Projects ====================
 export const importProjectsFromXML = async (req, res) => {
   try {
-    if (!req.file) {
-      return res.status(400).json({ message: "No file uploaded" });
-    }
+    if (!req.file) return res.status(400).json({ message: "No file uploaded" });
 
     const xmlData = req.file.buffer.toString("utf-8");
 
-    const parser = new XMLParser({
-      ignoreAttributes: false,
-      attributeNamePrefix: "",
-      removeNSPrefix: true,
-      parseAttributeValue: true,
-    });
+    // 🔹 VALIDATION XSD
+    try {
+      await validateXMLWithXSD(xmlData, "projects.xsd");
+    } catch (err) {
+      return res.status(400).json({
+        message: "XML does not respect projects.xsd",
+        details: err.message,
+      });
+    }
 
     const json = parser.parse(xmlData);
     const root = json.projects;
 
-    if (!root || !root.project) {
-      return res.status(400).json({
-        message: "Invalid XML: No projects found."
-      });
-    }
+    if (!root || !root.project)
+      return res.status(400).json({ message: "Invalid XML: No projects found" });
 
-    let projects = root.project;
-    if (!Array.isArray(projects)) projects = [projects];
+    let projects = Array.isArray(root.project) ? root.project : [root.project];
 
     const formatted = projects.map(p => {
-      let team = p.team.member;
+      let team = p.team?.member || [];
       if (!Array.isArray(team)) team = [team];
 
       return {
@@ -197,45 +175,29 @@ export const importProjectsFromXML = async (req, res) => {
       };
     });
 
-    // Clear existing projects (optional)
-    // await Project.deleteMany({});
-
-    const results = await Project.insertMany(formatted, { 
+    const results = await Project.insertMany(formatted, {
       ordered: false,
-      lean: true 
+      lean: true
     }).catch(err => {
-      if (err.code === 11000) {
-        return { acknowledged: true, insertedCount: 0 };
-      }
+      if (err.code === 11000) return { acknowledged: true, insertedCount: 0 };
       throw err;
     });
 
     res.status(201).json({
       message: "Projects imported successfully.",
       count: formatted.length,
-      inserted: results.insertedCount || formatted.length
+      inserted: results.insertedCount ?? formatted.length
     });
+
   } catch (error) {
     console.error("Import error:", error);
-    return res.status(500).json({ 
-      message: "Import failed",
-      error: error.message 
-    });
+    res.status(500).json({ message: "Import failed", error: error.message });
   }
 };
 
 // ==================== Import All Data ====================
 export const importAllData = async (req, res) => {
-  try {
-    // This would need multiple files or a combined XML
-    // For now, return a message
-    res.status(501).json({
-      message: "Import all data not implemented. Please import each type separately."
-    });
-  } catch (error) {
-    return res.status(500).json({ 
-      message: "Import failed",
-      error: error.message 
-    });
-  }
+  res.status(501).json({
+    message: "Import all data not implemented. Please import each type separately."
+  });
 };

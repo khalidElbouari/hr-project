@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<projects xmlns="http://example.com/hr">
+<projects xmlns="http://cloud.mql/hr">
     <project id="P001">
         <n>Application Mobile Banking</n>
         <description>Développement d'une application mobile pour services bancaires</description>
